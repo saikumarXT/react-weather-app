@@ -3,29 +3,40 @@ import { useState } from 'react'
 import './App.css'
 
 function App() {
-  const[city,setCity]=useState(null);
-  const[whether,setWhether]=useState('');
+  const[city,setCity]=useState('');
+  const[whether,setWhether]=useState(null);
 
    const Search = async()=>{
-    const apiKey='c5bbdaf31f5b262ff47615263d9cfbd5';
-    const response=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}`);
-    const data=response.json();
+    const API_KEY='c5bbdaf31f5b262ff47615263d9cfbd5';
+    try{
+    const response=await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`);
+    const data= await response.json();
     console.log(data);
-    setCity(data);
-  
+    setWhether(data);
+    }
+    catch(err){
+      console.log(err.message)
+    }
   }
 
   return (
     <>
     <div>
-    <input type='test' placeholder='Enter the city name.......' />
+    <input type='text' placeholder='Enter the city name.......' 
+    value={city}
+    onChange={(e) => setCity(e.target.value)} />
+
     <button onClick={Search}>Search</button>
     </div>
-    <div>
-      <p>{whether.pressure}</p>
-      <p>{whether.humidity}</p>
-      <p>{whether.clouds}</p>
-    </div>
+
+    {whether && whether.main && (
+  <div>
+    <p>🌡 Temperature: {whether.main.temp}°C</p>
+    <p>☁ Condition: {whether.weather[0].description}</p>
+    <p>💧 Humidity: {whether.main.humidity}%</p>
+  </div>
+)}
+
     </>
   )
 }
